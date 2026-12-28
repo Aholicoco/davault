@@ -347,7 +347,7 @@ input[type="checkbox"]:checked::after {
 .vault-table { width: 100%; border-collapse: collapse; }
 .vault-table th { font-size: 12px; font-weight: 500; color: var(--ink-muted); text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .vault-table th.chk-col, .vault-table td.chk-col { width: 34px; padding-right: 4px; }
-.vault-table th.num, .vault-table td.num { text-align: right; }
+.vault-table th.num, .vault-table td.num { text-align: right; white-space: nowrap; }
 .vault-table tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.12s ease; }
 .vault-table tbody tr:hover { background: var(--surface-hover); }
 .vault-table tbody tr.selected { background: var(--surface-selected); }
