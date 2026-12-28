@@ -82,6 +82,35 @@ cp config.example.yaml config.yaml
 
 ---
 
+## 本地开发（Windows / macOS / Linux）
+
+全程**纯 Go 免 CGO**（不依赖 GCC / MinGW，也不需要 Node.js / npm），安装 **Git** 与 **Go 1.24+** 即可直接开发。
+
+### Windows（PowerShell）
+
+```powershell
+# 可选：配置国内代理加快依赖拉取
+go env -w GOPROXY=https://goproxy.cn,direct
+
+git clone https://github.com/Aholicoco/davault.git
+cd davault
+
+$env:DAVAULT_MASTER_KEY="dev-master-key"
+$env:DAVAULT_ADMIN_PASS="admin123"
+go run ./cmd/davault
+```
+
+- **修改前端**：直接编辑 `web/static/` 下的 `index.html`、`styles.css`、`app.js`；由于前端通过 `go:embed` 内嵌，修改后重启 `go run`（或使用 `air` 热重载）生效。
+- **运行测试**：Windows 直接执行 `go test ./...`；Linux/macOS 可执行 `go test -race ./...`。
+- **Windows 交叉编译 Linux 部署包**：
+  ```powershell
+  $env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="amd64"
+  go build -o bin/davault-linux-amd64 ./cmd/davault
+  ```
+- **Windows 调试 WebDAV 提示**：Windows 自带资源管理器默认限制对非 HTTPS 地址使用 Basic Auth，本地开发调试 `http://localhost:8080/dav/` 建议使用 **RaiDrive / rclone / Cyberduck / Obsidian**。
+
+---
+
 ## 更多文档
 
 - [产品需求文档（PRD）](docs/PRD.md)
