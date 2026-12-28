@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaVault — 私有文件库</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23161614'/><rect x='16' y='18' width='32' height='28' rx='4' fill='none' stroke='%23FCFBF8' stroke-width='4'/><circle cx='32' cy='32' r='6' fill='none' stroke='%23FCFBF8' stroke-width='3.5'/></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-active-tab="files">
+  <!-- 登录页 -->
+  <div id="login-view" class="login-wrapper hidden">
+    <div class="login-card">
+      <div class="login-head">
+        <div>
+          <div class="brand-mark">
+            <svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><circle cx="12" cy="12" r="3.2"></circle><path d="M12 8.8V7.2M12 16.8v-1.6M8.8 12H7.2M16.8 12h-1.6"></path></svg>
+            <span class="brand-name">DaVault</span>
+          </div>
+          <p class="login-sub">本地优先 · 多云零知识加密 · 透明回源</p>
+        </div>
+        <button class="icon-btn theme-toggle-trigger" type="button" title="切换暖白 / 曜石深色" aria-label="切换主题">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg>
+        </button>
+      </div>
+      <form id="login-form" class="editorial-form">
+        <label class="field">
+          <span>管理员账号</span>
+          <input id="login-username" type="text" required autocomplete="username" value="admin" />
+        </label>
+        <label class="field">
+          <span>登录密码</span>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="请输入密码" />
+        </label>
+        <div id="login-error" class="alert-err hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">进入文件库</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="app-view" class="vault-shell hidden">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand-bar">
+        <div class="brand-mark">
+          <svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><circle cx="12" cy="12" r="3.2"></circle><path d="M12 8.8V7.2M12 16.8v-1.6M8.8 12H7.2M16.8 12h-1.6"></path></svg>
+          <span class="brand-name">DaVault</span>
+        </div>
+        <button class="icon-btn theme-toggle-trigger" type="button" title="切换暖白 / 曜石深色主题" aria-label="切换主题">
+          <svg id="theme-icon-moon" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg>
+          <svg id="theme-icon-sun" class="ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        </button>
+      </div>
+
+      <nav class="nav-group primary-nav" aria-label="核心工作区">
+        <button class="nav-item active" data-tab="files" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          <span>文件库</span>
+          <span id="nav-files-count" class="nav-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="destinations" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"></path></svg>
+          <span>云端备份</span>
+          <span id="nav-backends-count" class="nav-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="guard" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path></svg>
+          <span>空间与守护</span>
+        </button>
+        <button class="nav-item" data-tab="activity" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span>活动与任务</span>
+        </button>
+      </nav>
+
+      <div class="folder-section">
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-label">快捷视图</div>
+        <div class="nav-group">
+          <button id="view-root-btn" class="folder-item active" data-folder-view="FILES" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path></svg>
+            <span>全部目录</span>
+            <span id="count-all-files" class="nav-count">0</span>
+          </button>
+          <button id="view-trash-btn" class="folder-item" data-folder-view="TRASH" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+            <span>回收站</span>
+            <span id="count-trash" class="nav-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="job-capsule-btn" class="job-capsule hidden" type="button"></button>
+        <button id="webdav-guide-btn" class="sidebar-util-btn" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          <span>WebDAV 挂载</span>
+        </button>
+        <div class="account-row">
+          <div class="account-avatar" id="account-avatar">A</div>
+          <div class="account-meta">
+            <div id="current-user" class="account-name">admin</div>
+            <div class="account-sub">零知识加密就绪</div>
+          </div>
+          <button id="logout-btn" class="icon-btn" type="button" title="退出登录" aria-label="退出登录">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace-stage">
+      <!-- 1. 文件库 -->
+      <section id="view-files" class="view-pane files-layout">
+        <div id="files-drop-host" class="files-main">
+          <header class="stage-header">
+            <div class="stage-header-inner">
+              <div class="header-left">
+                <div class="title-line">
+                  <h1 id="files-heading" class="stage-title">文件库</h1>
+                  <div id="state-filter-pills" class="filter-pills">
+                    <button class="pill active" data-state-filter="ALL" type="button">全部</button>
+                    <button class="pill" data-state-filter="HOT" type="button" title="文件实体存在本地磁盘，读写零延迟">本地就绪</button>
+                    <button class="pill" data-state-filter="COLD" type="button" title="本地空间已释放，访问时自动从云端取回">仅存云端</button>
+                  </div>
+                </div>
+                <div class="pulse-wrap">
+                  <div class="pulse-track">
+                    <div id="pulse-hot" class="pulse-seg hot" style="width:0%"></div>
+                    <div id="pulse-cold" class="pulse-seg cold" style="width:0%"></div>
+                  </div>
+                  <div class="pulse-legend">
+                    <span title="文件保留在本机磁盘，打开零延迟"><i class="dot ready"></i>本地热缓存 <strong id="legend-hot" class="mono">0 B</strong></span>
+                    <span title="全部纳管文件总逻辑容量"><i class="dot cloud"></i>逻辑总量 <strong id="legend-total-bytes" class="mono">0 B</strong></span>
+                    <span class="muted">共 <strong id="legend-total" class="mono">0</strong> 文件 · 仅云端 <strong id="legend-cold-count" class="mono">0</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="header-actions">
+                <div class="search-field">
+                  <svg class="ico search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                  <input id="file-search-input" type="search" placeholder="筛选当前目录" aria-label="搜索文件" />
+                  <kbd class="kbd">/</kbd>
+                </div>
+                <button id="flush-btn" class="btn btn-secondary" type="button" title="跳过防抖等待，立即将待备份文件加密打包上传到所有目标云端">立即备份</button>
+                <button id="upload-file-btn" class="btn btn-primary" type="button">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"></path></svg>
+                  <span>上传文件</span>
+                </button>
+                <button id="toggle-inspector-btn" class="icon-btn hidden" type="button" title="展开或收起右侧文件详情" aria-label="切换详情">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M15 4v16"></path></svg>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div id="drag-overlay" class="drag-overlay hidden" aria-hidden="true">
+            <div class="drag-overlay-box">松开鼠标，直接上传到当前目录</div>
+          </div>
+
+          <div id="crumb-bar" class="crumb-bar">
+            <div id="breadcrumbs" class="breadcrumbs"></div>
+            <div class="header-actions">
+              <button id="mkdir-btn" class="btn btn-ghost btn-sm" type="button">+ 新建文件夹</button>
+              <button id="refresh-files-btn" class="btn btn-ghost btn-sm" type="button">刷新</button>
+            </div>
+          </div>
+
+          <div class="table-surface">
+            <table class="vault-table">
+              <thead>
+                <tr>
+                  <th class="chk-col"><input id="select-all-chk" type="checkbox" aria-label="全选" /></th>
+                  <th>名称</th>
+                  <th>状态 <span class="th-hint" title="本地就绪：文件存在本机磁盘；仅存云端：本机空间已释放，打开时自动从云端透明取回">?</span></th>
+                  <th class="num">大小</th>
+                  <th>云端副本</th>
+                  <th class="num">修改时间</th>
+                </tr>
+              </thead>
+              <tbody id="files-tbody"></tbody>
+            </table>
+
+            <div id="files-empty" class="empty-state hidden">
+              <svg class="empty-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="10" width="32" height="28" rx="4"></rect><path d="M8 18h32M18 28h12"></path></svg>
+              <h2 id="empty-title" class="empty-title">当前目录为空</h2>
+              <p id="empty-desc" class="empty-desc">可直接拖拽文件到此处上传，或通过 Finder / Windows / Obsidian / rclone 挂载 WebDAV 写入。</p>
+              <div class="empty-actions">
+                <button id="empty-upload-btn" class="btn btn-primary" type="button">上传文件</button>
+                <button id="empty-webdav-btn" class="btn btn-secondary" type="button">查看 WebDAV 挂载地址</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="bulk-bar" class="bulk-bar hidden">
+            <span id="bulk-count" class="bulk-count">已选 0 项</span>
+            <div id="bulk-actions" class="bulk-actions"></div>
+            <button id="bulk-clear-btn" class="btn btn-ghost btn-sm" type="button">取消</button>
+          </div>
+        </div>
+
+        <aside id="inspector-drawer" class="inspector hidden" aria-label="文件详情与历史版本">
+          <div class="inspector-top">
+            <span class="inspector-kicker">文件详情与版本</span>
+            <button id="close-inspector-btn" class="icon-btn" type="button" aria-label="关闭详情">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+            </button>
+          </div>
+          <div id="inspector-body" class="inspector-body"></div>
+        </aside>
+      </section>
+
+      <!-- 2. 云端备份（6大真实驱动 + 路由分流规则） -->
+      <section id="view-destinations" class="view-pane hidden">
+        <header class="stage-header">
+          <div class="stage-header-inner constrained">
+            <div class="header-left">
+              <h1 class="stage-title">云端备份</h1>
+              <p class="stage-subtitle">支持 Telegram（Multi-Bot MTProto / HTTP Bot）、OneDrive、Google Drive、S3 兼容、外部 WebDAV 与本地异盘，所有密钥加密存储。</p>
+            </div>
+            <div class="header-actions">
+              <button id="add-rule-btn" class="btn btn-secondary" type="button">新建分流策略</button>
+              <button id="add-backend-btn" class="btn btn-primary" type="button">+ 添加云端</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="scroll-page">
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>备份目的地</h2>
+                <p class="section-note">数字越小的「回源优先级」越先被用于读取冷文件；首选云端限流或故障时自动无缝切换至次源。</p>
+              </div>
+            </div>
+            <div id="backends-list" class="clean-list"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>智能分流策略</h2>
+                <p class="section-note">按路径通配符（<code>/notes/**</code>、<code>*.jpg</code>）与文件大小区间指定备份目标，不同目标集合独立加密打包；未命中时默认同步至全部启用后端。</p>
+              </div>
+            </div>
+            <div id="rules-list" class="clean-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 空间与守护（运维策略 + 巡检自愈 + 裸机灾备 + 告警） -->
+      <section id="view-guard" class="view-pane hidden">
+        <header class="stage-header">
+          <div class="stage-header-inner constrained">
+            <div class="header-left">
+              <h1 class="stage-title">空间与守护</h1>
+              <p class="stage-subtitle">自动控制磁盘水位、压缩加密包碎片、巡检自愈云端副本，以及加密快照与裸机灾备恢复。</p>
+            </div>
+            <div class="header-actions">
+              <button id="open-recovery-btn" class="btn btn-secondary" type="button">裸机灾备恢复向导</button>
+              <button id="backup-manifest-btn" class="btn btn-primary" type="button">生成灾难快照（DVM1）</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="scroll-page">
+          <!-- 磁盘水位与运行指标 -->
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>本机磁盘水位与运行指标</h2>
+                <p id="manifest-status-line" class="section-note">加载快照状态中...</p>
+              </div>
+              <a class="text-link mono" href="/metrics" target="_blank" rel="noopener noreferrer" title="Prometheus 0.0.4 标准监控指标接口">监控指标 /metrics →</a>
+            </div>
+            <div id="ops-disk-box" class="small muted"></div>
+            <div id="ops-metrics-grid" class="metric-strip"></div>
+          </div>
+
+          <!-- 立即执行维护 -->
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>立即执行维护</h2>
+                <p id="ops-last-runs" class="section-note">所有后台定时任务正常运行中，也可随时手动触发。</p>
+              </div>
+            </div>
+            <div class="action-strip">
+              <div class="action-row">
+                <div class="row-copy">
+                  <div class="row-title">立即巡检云端副本完整性</div>
+                  <div class="row-desc">核验远端对象是否存在且体积一致；开启全量解密后还会核对整包 SHA-256 并逐块 AEAD 解密，发现损坏自动从健康副本自愈。</div>
+                  <label class="inline-check">
+                    <input id="verify-full-decrypt-chk" type="checkbox" />
+                    <span>同时全量解密校验（更彻底，但会消耗云端下行流量）</span>
+                  </label>
+                </div>
+                <button id="ops-run-verify-btn" class="btn btn-primary" type="button">立即巡检</button>
+              </div>
+              <div class="action-row">
+                <div class="row-copy">
+                  <div class="row-title">释放本地冷文件空间（LRU）</div>
+                  <div class="row-desc">按最久未访问顺序清理已完成云端备份且未固定的本地热文件，下次读取自动回源。</div>
+                </div>
+                <button id="ops-run-evict-btn" class="btn btn-secondary" type="button">释放冷文件</button>
+              </div>
+              <div class="action-row">
+                <div class="row-copy">
+                  <div class="row-title">清理过期回收站与重打包碎片（GC）</div>
+                  <div class="row-desc">清理超期回收站、历史旧版本与孤儿对象，并对死块率超阈值的 DVP1 加密包在线重打包。</div>
+                </div>
+                <button id="ops-run-gc-btn" class="btn btn-secondary" type="button">执行清理与压缩</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 自动化策略 -->
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>自动化空间与巡检策略</h2>
+                <p class="section-note">保存后实时生效并持久化，无需重启服务。</p>
+              </div>
+            </div>
+            <form id="ops-policy-form" class="editorial-form">
+              <div class="toggle-grid">
+                <label class="switch-row">
+                  <input id="op-auto-evict" type="checkbox" />
+                  <span>
+                    <strong>启用自动 LRU / 水位线冷淘汰</strong>
+                    <small>磁盘达到高水位线时自动释放最久未用的已备份冷文件，直至回落至低水位线</small>
+                  </span>
+                </label>
+                <label class="switch-row">
+                  <input id="op-gc-enabled" type="checkbox" checked />
+                  <span>
+                    <strong>启用定时 GC 与 DVP1 加密包重打包</strong>
+                    <small>自动回收过期回收站与加密包内的已删除空间</small>
+                  </span>
+                </label>
+                <label class="switch-row">
+                  <input id="op-verify-enabled" type="checkbox" checked />
+                  <span>
+                    <strong>启用定时远端一致性巡检</strong>
+                    <small>周期性核验各云端副本状态，提前发现静默损坏</small>
+                  </span>
+                </label>
+                <label class="switch-row">
+                  <input id="op-verify-heal" type="checkbox" checked />
+                  <span>
+                    <strong>检测到损坏时自动从健康副本自愈</strong>
+                    <small>自动校验健康源 SHA-256 并重新上传修复损坏云端</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="field-grid four-col">
+                <label class="field">
+                  <span>本地缓存上限（MB）</span>
+                  <input id="op-max-mb" type="number" min="0" value="0" placeholder="0 表示不限" />
+                  <small class="field-hint">0 表示不按固定容量限制</small>
+                </label>
+                <label class="field">
+                  <span>高水位触发线（%）</span>
+                  <input id="op-high-pct" type="number" min="10" max="99" value="80" />
+                  <small class="field-hint">磁盘达到此占比触发淘汰</small>
+                </label>
+                <label class="field">
+                  <span>低水位目标线（%）</span>
+                  <input id="op-low-pct" type="number" min="5" max="95" value="60" />
+                  <small class="field-hint">降至此占比后停止淘汰</small>
+                </label>
+                <label class="field">
+                  <span>回收站保留（天）</span>
+                  <input id="op-trash-days" type="number" min="0" value="30" />
+                  <small class="field-hint">超期后由 GC 彻底清理</small>
+                </label>
+              </div>
+
+              <details class="advanced-fold">
+                <summary>高级参数（静默保护时长、保留版本数、碎片阈值与定时全量解密）</summary>
+                <div class="field-grid three-col" style="margin-top:12px">
+                  <label class="field">
+                    <span>最小静默时长（小时）</span>
+                    <input id="op-min-age-hr" type="number" min="0" value="24" />
+                    <small class="field-hint">新写入文件该时长内不被淘汰</small>
+                  </label>
+                  <label class="field">
+                    <span>单文件保留版本数</span>
+                    <input id="op-keep-vers" type="number" min="1" value="5" />
+                    <small class="field-hint">同名覆盖时保留的历史份数</small>
+                  </label>
+                  <label class="field">
+                    <span>Pack 重打包失效占比</span>
+                    <input id="op-dead-ratio" type="number" step="0.05" min="0.1" max="0.95" value="0.5" />
+                    <small class="field-hint">死块占比达 0.5（50%）时压缩</small>
+                  </label>
+                </div>
+                <label class="inline-check" style="margin-top:12px">
+                  <input id="op-verify-full" type="checkbox" />
+                  <span>定时后台巡检开启全量解密校验（默认仅 Stat 核验，开启后会消耗云端下行流量）</span>
+                </label>
+              </details>
+
+              <div class="form-foot">
+                <button type="submit" class="btn btn-primary">保存运维策略</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 告警通知 -->
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>异常告警通知</h2>
+                <p class="section-note">备份任务最终失败或损坏无法自愈时推送提醒。</p>
+              </div>
+            </div>
+            <form id="alerts-form" class="editorial-form">
+              <label class="switch-row">
+                <input id="al-enabled" type="checkbox" />
+                <span>
+                  <strong>启用异常告警推送</strong>
+                  <small>支持 JSON Webhook（企业微信 / 飞书 / Bark / Gotify）与 Telegram 机器人</small>
+                </span>
+              </label>
+              <label class="field">
+                <span>Webhook 推送地址</span>
+                <input id="al-webhook" type="text" placeholder="https://notify.example.com/hook" />
+              </label>
+              <div class="field-grid two-col">
+                <label class="field">
+                  <span>Telegram Bot Token</span>
+                  <input id="al-tg-token" type="password" placeholder="编辑留空保留原 Token" />
+                </label>
+                <label class="field">
+                  <span>Telegram Chat ID</span>
+                  <input id="al-tg-chat" type="text" placeholder="-1001234567890" />
+                </label>
+              </div>
+              <div class="form-foot">
+                <button type="button" id="al-test-btn" class="btn btn-secondary">发送测试告警</button>
+                <button type="submit" class="btn btn-primary">保存通知设置</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 活动与任务 -->
+      <section id="view-activity" class="view-pane hidden">
+        <header class="stage-header">
+          <div class="stage-header-inner constrained">
+            <div class="header-left">
+              <div class="title-line">
+                <h1 class="stage-title">活动与任务</h1>
+                <div id="activity-mode-pills" class="filter-pills">
+                  <button class="pill active" data-act-mode="audit" type="button">审计记录</button>
+                  <button class="pill" data-act-mode="jobs" type="button">后台同步任务</button>
+                </div>
+              </div>
+              <p class="stage-subtitle">查看每一次文件同步、冷热切换、巡检自愈与后台队列状态。</p>
+            </div>
+            <div class="header-actions">
+              <select id="jobs-filter" class="hidden" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--input-bg);color:var(--ink);font-size:12.5px">
+                <option value="">全部任务状态</option>
+                <option value="PENDING">等待中</option>
+                <option value="RUNNING">执行中</option>
+                <option value="DONE">已完成</option>
+                <option value="FAILED">已失败</option>
+              </select>
+              <button id="refresh-activity-btn" class="btn btn-secondary btn-sm" type="button">刷新</button>
+            </div>
+          </div>
+        </header>
+        <div class="scroll-page">
+          <div id="activity-list" class="timeline-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 弹窗：上传文件 -->
+  <div id="upload-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="upload-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>上传文件到当前目录</h3>
+        <button class="icon-btn" type="button" data-close="upload-modal" aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <form id="upload-form" class="modal-body editorial-form">
+        <div id="modal-dropzone" class="dropzone" tabindex="0" role="button">
+          <input id="up-file-input" type="file" class="sr-only" />
+          <svg class="ico dropzone-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <div id="dropzone-label" class="dropzone-title">点击选择本地文件，或拖拽到此处</div>
+          <div class="dropzone-sub">上传后原子写入本机目录并异步加密备份至多云</div>
+        </div>
+        <label class="field">
+          <span>目标保存路径</span>
+          <input id="up-path" type="text" required placeholder="/notes/hello.md" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="upload-modal">取消</button>
+          <button type="submit" class="btn btn-primary">开始上传</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：新增/编辑存储后端（完整 6 驱动真实凭证 + OAuth2 助手） -->
+  <div id="backend-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="backend-modal"></div>
+    <div class="modal-dialog lg">
+      <div class="modal-header">
+        <h3 id="backend-modal-title">添加云端备份目的地</h3>
+        <button class="icon-btn" type="button" data-close="backend-modal" aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <form id="backend-form" class="modal-body editorial-form">
+        <input type="hidden" id="be-id" />
+        <div class="field-grid two-col">
+          <label class="field">
+            <span>显示名称</span>
+            <input id="be-name" type="text" required placeholder="例如：Cloudflare R2 / TG 私有频道" />
+          </label>
+          <label class="field">
+            <span>驱动类型</span>
+            <select id="be-driver">
+              <option value="telegram">Telegram（Multi-Bot MTProto / HTTP Bot）</option>
+              <option value="s3">S3 兼容存储（R2 / B2 / MinIO / OSS / COS）</option>
+              <option value="onedrive">Microsoft OneDrive</option>
+              <option value="gdrive">Google Drive</option>
+              <option value="webdav">外部 WebDAV</option>
+              <option value="localfs">本地异盘目录（LocalFS）</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-grid two-col">
+          <label class="field">
+            <span>备份布局</span>
+            <select id="be-layout">
+              <option value="PACK_ENC">零知识加密打包（PACK_ENC，推荐）</option>
+              <option value="MIRROR">明文目录镜像（MIRROR）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>回源优先级（越小越优先）</span>
+            <input id="be-priority" type="number" min="1" value="100" />
+          </label>
+        </div>
+        <label class="inline-check" style="margin-top:0">
+          <input id="be-enabled" type="checkbox" checked />
+          <span>保存后立即启用此云端</span>
+        </label>
+
+        <!-- LocalFS -->
+        <div id="be-fields-localfs" class="driver-fields hidden editorial-form">
+          <label class="field">
+            <span>目标目录绝对路径</span>
+            <input id="be-local-root" type="text" placeholder="/mnt/backup/davault" />
+          </label>
+        </div>
+
+        <!-- External WebDAV -->
+        <div id="be-fields-webdav" class="driver-fields hidden editorial-form">
+          <label class="field">
+            <span>WebDAV 地址</span>
+            <input id="be-dav-url" type="text" placeholder="https://dav.example.com/remote.php/dav/files/user/" />
+          </label>
+          <div class="field-grid two-col">
+            <label class="field"><span>用户名</span><input id="be-dav-user" type="text" /></label>
+            <label class="field"><span>密码</span><input id="be-dav-pass" type="password" placeholder="编辑留空保留原值" /></label>
+          </div>
+          <label class="field"><span>远端目录前缀</span><input id="be-dav-prefix" type="text" value="davault" /></label>
+        </div>
+
+        <!-- S3 -->
+        <div id="be-fields-s3" class="driver-fields hidden editorial-form">
+          <label class="field">
+            <span>Endpoint URL（AWS 官方可留空）</span>
+            <input id="be-s3-endpoint" type="text" placeholder="https://<account>.r2.cloudflarestorage.com" />
+          </label>
+          <div class="field-grid two-col">
+            <label class="field"><span>Bucket 名称</span><input id="be-s3-bucket" type="text" placeholder="my-davault-backup" /></label>
+            <label class="field"><span>Region</span><input id="be-s3-region" type="text" value="us-east-1" /></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>Access Key ID</span><input id="be-s3-ak" type="text" /></label>
+            <label class="field"><span>Secret Access Key</span><input id="be-s3-sk" type="password" placeholder="编辑留空保留原值" /></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>对象前缀</span><input id="be-s3-prefix" type="text" value="davault" /></label>
+            <label class="inline-check" style="align-self:end;padding-bottom:8px">
+              <input id="be-s3-pathstyle" type="checkbox" checked />
+              <span>Force Path Style（R2/MinIO 建议开启）</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Telegram -->
+        <div id="be-fields-telegram" class="driver-fields editorial-form">
+          <div class="field-grid two-col">
+            <label class="field">
+              <span>接入模式</span>
+              <select id="be-tg-mode">
+                <option value="mtproto">Multi-Bot 直连 MTProto（推荐，2GB 单包 + 随机读）</option>
+                <option value="http_bot">官方 HTTP Bot API（免 api_id，18MB 自动分片）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>私有存储频道 ID</span>
+              <input id="be-tg-channel" type="text" placeholder="-1001234567890" />
+              <small class="field-hint">所有 Bot 均需加入频道并设为管理员</small>
+            </label>
+          </div>
+          <div id="be-tg-mtproto-opts" class="field-grid two-col">
+            <label class="field"><span>API ID（my.telegram.org）</span><input id="be-tg-api-id" type="number" placeholder="1234567" /></label>
+            <label class="field"><span>API Hash</span><input id="be-tg-api-hash" type="password" placeholder="编辑留空保留原值" /></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>Channel Access Hash（可选）</span><input id="be-tg-access-hash" type="text" placeholder="0" /></label>
+            <label class="field"><span>单分片上限字节（0 用默认）</span><input id="be-tg-max-chunk" type="number" min="0" value="0" /></label>
+          </div>
+          <label class="field">
+            <span>Bot Tokens（每行一个，多 Bot 自动轮询防限流）</span>
+            <textarea id="be-tg-tokens" rows="3" placeholder="123456:ABC-DEF...&#10;789012:GHI-JKL..."></textarea>
+          </label>
+        </div>
+
+        <!-- OneDrive -->
+        <div id="be-fields-onedrive" class="driver-fields hidden editorial-form">
+          <div class="field-grid two-col">
+            <label class="field"><span>Client ID</span><input id="be-od-client-id" type="text" /></label>
+            <label class="field"><span>Client Secret</span><input id="be-od-client-secret" type="password" placeholder="编辑留空保留原值" /></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>Tenant ID</span><input id="be-od-tenant" type="text" value="common" /></label>
+            <label class="field"><span>目录前缀</span><input id="be-od-prefix" type="text" value="davault" /></label>
+          </div>
+          <label class="field"><span>Refresh Token</span><textarea id="be-od-refresh" rows="2" placeholder="可直接粘贴，或用下方 OAuth2 助手换取"></textarea></label>
+          <div class="oauth-box">
+            <strong>OAuth2 授权助手</strong>
+            <span class="field-hint">填写 Redirect URI 生成授权链接，浏览器授权后把回调地址里的 <code>code</code> 粘贴到下方换取 Refresh Token。</span>
+            <div class="field-grid two-col">
+              <input id="be-od-redirect" type="text" placeholder="http://localhost:8080/oauth/callback" />
+              <button type="button" id="od-gen-url-btn" class="btn btn-secondary btn-sm">生成授权链接</button>
+            </div>
+            <div class="field-grid two-col">
+              <input id="be-od-code" type="text" placeholder="粘贴回调参数中的 code" />
+              <button type="button" id="od-exchange-btn" class="btn btn-secondary btn-sm">换取 Refresh Token</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Drive -->
+        <div id="be-fields-gdrive" class="driver-fields hidden editorial-form">
+          <div class="field-grid two-col">
+            <label class="field"><span>Client ID（OAuth2 模式）</span><input id="be-gd-client-id" type="text" /></label>
+            <label class="field"><span>Client Secret</span><input id="be-gd-client-secret" type="password" placeholder="编辑留空保留原值" /></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>Root Folder ID</span><input id="be-gd-root" type="text" value="root" /></label>
+            <label class="field"><span>目录前缀</span><input id="be-gd-prefix" type="text" value="davault" /></label>
+          </div>
+          <label class="field"><span>Refresh Token（OAuth2 模式）</span><textarea id="be-gd-refresh" rows="2" placeholder="编辑留空保留原值"></textarea></label>
+          <div class="oauth-box">
+            <strong>OAuth2 授权助手</strong>
+            <div class="field-grid two-col">
+              <input id="be-gd-redirect" type="text" placeholder="http://localhost:8080/oauth/callback" />
+              <button type="button" id="gd-gen-url-btn" class="btn btn-secondary btn-sm">生成授权链接</button>
+            </div>
+            <div class="field-grid two-col">
+              <input id="be-gd-code" type="text" placeholder="粘贴回调参数中的 code" />
+              <button type="button" id="gd-exchange-btn" class="btn btn-secondary btn-sm">换取 Refresh Token</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>或粘贴 Service Account JSON（服务器免交互，优先于 OAuth2）</span>
+            <textarea id="be-gd-sa" rows="3" placeholder='{"client_email":"...","private_key":"-----BEGIN PRIVATE KEY-----..."}'></textarea>
+          </label>
+        </div>
+
+        <div id="be-error" class="alert-err hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="backend-modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存配置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：路由分流规则 -->
+  <div id="rule-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="rule-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="rule-modal-title">新建分流策略</h3>
+        <button class="icon-btn" type="button" data-close="rule-modal" aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <form id="rule-form" class="modal-body editorial-form">
+        <input type="hidden" id="rl-id" />
+        <div class="field-grid two-col">
+          <label class="field"><span>策略名称</span><input id="rl-name" type="text" required placeholder="例如：核心笔记双云加密" /></label>
+          <label class="field"><span>优先级（越小越先匹配）</span><input id="rl-priority" type="number" min="1" value="100" /></label>
+        </div>
+        <label class="field">
+          <span>路径匹配模式</span>
+          <input id="rl-pattern" type="text" required placeholder="/notes/** 或 *.jpg" />
+          <small class="field-hint"><code>/**</code> 匹配目录下全部层级；<code>*.ext</code> 匹配所有同名后缀</small>
+        </label>
+        <div class="field-grid two-col">
+          <label class="field"><span>最小大小（字节，0 不限）</span><input id="rl-min-size" type="number" min="0" value="0" /></label>
+          <label class="field"><span>最大大小（字节，0 不限）</span><input id="rl-max-size" type="number" min="0" value="0" /></label>
+        </div>
+        <div class="field">
+          <span>目标备份云端（多选）</span>
+          <div id="rl-backends-box" class="checkbox-grid"></div>
+        </div>
+        <div class="field-grid two-col">
+          <label class="inline-check"><input id="rl-stop" type="checkbox" checked /><span>命中后停止继续匹配</span></label>
+          <label class="inline-check"><input id="rl-enabled" type="checkbox" checked /><span>启用此规则</span></label>
+        </div>
+        <div id="rl-error" class="alert-err hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="rule-modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存规则</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：裸机灾备恢复向导 -->
+  <div id="recovery-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="recovery-modal"></div>
+    <div class="modal-dialog lg">
+      <div class="modal-header">
+        <h3>裸机灾备恢复向导（DVM1）</h3>
+        <button class="icon-btn" type="button" data-close="recovery-modal" aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <form id="recovery-form" class="modal-body editorial-form">
+        <p class="section-note" style="margin:0">换新服务器后，填入任意一个存有加密快照的云端凭证与旧实例主密码，即可重建完整目录树并按需取回全部文件。</p>
+        <div class="field-grid two-col">
+          <label class="field">
+            <span>恢复来源驱动</span>
+            <select id="rec-driver">
+              <option value="telegram">Telegram（自动读取频道置顶快照）</option>
+              <option value="s3">S3 兼容存储</option>
+              <option value="webdav">外部 WebDAV</option>
+              <option value="onedrive">OneDrive</option>
+              <option value="gdrive">Google Drive</option>
+              <option value="localfs">本地目录（LocalFS）</option>
+            </select>
+          </label>
+          <label class="field"><span>恢复后后端名称</span><input id="rec-name" type="text" value="recovered-primary" /></label>
+        </div>
+        <label class="field">
+          <span>旧实例主加密密码（DAVAULT_MASTER_KEY）</span>
+          <input id="rec-master-pass" type="password" required placeholder="输入备份时的主加密密码" />
+        </label>
+        <label class="field">
+          <span>来源云端配置 JSON</span>
+          <textarea id="rec-config-json" rows="4" placeholder='{"mode":"http_bot","bot_tokens":["123:ABC"],"channel_id":-1001234567890}'></textarea>
+        </label>
+        <div id="rec-error" class="alert-err hidden"></div>
+        <div id="rec-preview-box" class="preview-box hidden"></div>
+        <div class="modal-footer">
+          <button type="button" id="rec-preview-btn" class="btn btn-secondary">预览快照</button>
+          <button type="submit" id="rec-apply-btn" class="btn btn-primary" disabled>确认重建索引</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：WebDAV 挂载说明 -->
+  <div id="webdav-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="webdav-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>WebDAV 客户端挂载说明</h3>
+        <button class="icon-btn" type="button" data-close="webdav-modal" aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <div class="modal-body editorial-form">
+        <p class="section-note" style="margin:0">通过标准 RFC 4918 WebDAV 协议直连本机目录，支持 Range 断点续传与冷文件透明回源。</p>
+        <div class="endpoint-box">
+          <code id="webdav-endpoint-code" class="mono"></code>
+          <button id="copy-dav-btn" class="btn btn-secondary btn-sm" type="button">复制地址</button>
+        </div>
+        <div class="guide-steps">
+          <div class="guide-step"><strong>macOS 访达（Finder）</strong><span>按下 <code>⌘K</code>，粘贴上方地址并用当前控制台账号密码（HTTP Basic Auth）连接。</span></div>
+          <div class="guide-step"><strong>Windows / Obsidian / Infuse / rclone</strong><span>在客户端中添加 WebDAV 挂载点并填入上述地址与账号密码即可。</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+server:
+  listen_addr: ":8080"
+  webdav_prefix: "/dav"
+  # 留空时将在首次启动自动生成并持久化至 SQLite system_meta 表
+  session_secret: ""
+
+storage:
+  data_dir: "./data"
+  # 以下三项留空时默认基于 data_dir 派生
+  local_dir: ""
+  temp_dir: ""
+  db_path: ""
+
+security:
+  # 主加密密码，强烈建议通过环境变量 DAVAULT_MASTER_KEY 注入
+  master_password: "change-me-strong-master-password"
+  admin_username: "admin"
+  # 仅在首次初始化数据库且 admin 用户不存在时生效
+  admin_password: "admin123"
+
+backup:
+  # 小文件阈值（字节）：小于此值走 Packfile 聚合打包通道（默认 4 MiB）
+  small_file_threshold: 4194304
+  # 单个 Packfile 目标大小（默认 16 MiB）
+  pack_target_size: 16777216
+  # Packfile 定时刷盘间隔
+  pack_flush_interval: "30s"
+  # 大文件分片大小（默认 16 MiB）
+  chunk_size: 16777216
+  # WebDAV 写入防抖延迟
+  debounce_delay: "5s"
+  # 允许清理本地冷文件所需的最小已同步远端副本数
+  min_evict_replicas: 1
+  # 忽略备份的垃圾/临时文件匹配模式
+  ignore_patterns:
+    - ".DS_Store"
+    - "._*"
+    - "Thumbs.db"
+    - "*.tmp"
+
+maintenance:
+  # 自动 LRU / 水位线冷文件淘汰（也可在 Web 控制台实时调整）
+  auto_evict_enabled: false
+  # 本地热数据容量上限（字节，0 表示仅按磁盘水位线控制）
+  max_local_bytes: 0
+  # 磁盘高/低水位线百分比（超过高水位自动按 LRU 释放冷文件至低水位）
+  disk_high_watermark_pct: 80
+  disk_low_watermark_pct: 60
+  # 文件至少多久未被访问才允许自动淘汰
+  evict_min_age: "24h"
+  evict_interval: "10m"
+
+  # Packfile 垃圾回收与重打包（Compaction）
+  gc_enabled: true
+  gc_interval: "6h"
+  # 软删除回收站保留天数（过期后 GC 物理清理）
+  trash_retention_days: 30
+  # 每个文件保留的最近历史版本数
+  keep_last_versions: 5
+  # Packfile 内失效字节占比达到此阈值时触发重打包（0.5 = 50%）
+  compact_dead_ratio: 0.5
+
+  # 远端副本定期一致性巡检与自动自愈
+  verify_enabled: true
+  verify_interval: "24h"
+  # true 时下载并解密校验每个分片的 SHA-256；false 时仅做 Stat 体积校验
+  verify_full_decrypt: false
+  # 检测到单个后端副本损坏/丢失时，自动从健康对端或本地恢复并重传
+  verify_auto_heal: true
+

@@ -1,0 +1,15 @@
+services:
+  davault:
+    build: .
+    container_name: davault
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - DAVAULT_LISTEN=:8080
+      - DAVAULT_DATA_DIR=/data
+      - DAVAULT_MASTER_KEY=change-me-strong-master-password
+      - DAVAULT_ADMIN_USER=admin
+      - DAVAULT_ADMIN_PASS=admin123
+    volumes:
+      - ./data:/data
