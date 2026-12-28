@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"syscall"
 	"time"
 )
 
@@ -16,31 +14,6 @@ type DiskUsageInfo struct {
 	Used      uint64  `json:"used_bytes"`
 	UsedPct   float64 `json:"used_pct"`
 	Available bool    `json:"available"`
-}
-
-// GetDiskUsage inspects filesystem capacity for dir via statfs.
-func GetDiskUsage(dir string) DiskUsageInfo {
-	info := DiskUsageInfo{Path: dir}
-	_ = os.MkdirAll(dir, 0o755)
-	var st syscall.Statfs_t
-	if err := syscall.Statfs(dir, &st); err != nil {
-		return info
-	}
-	bsize := uint64(st.Bsize)
-	total := st.Blocks * bsize
-	free := st.Bavail * bsize
-	var used uint64
-	if total >= free {
-		used = total - free
-	}
-	info.Total = total
-	info.Free = free
-	info.Used = used
-	if total > 0 {
-		info.UsedPct = (float64(used) / float64(total)) * 100
-		info.Available = true
-	}
-	return info
 }
 
 type EvictRunResult struct {
